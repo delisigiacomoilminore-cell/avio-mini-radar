@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Avio Mini Radar — The Sky Over Alessandria: tracker aereo live in stile minimalista retro-aviation.">
+<meta name="theme-color" content="#d8dee4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Avio Radar">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./style.css">
+<title>The Sky Over Alessandria — Avio Mini Radar</title>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ======================= FASCIA CIELO (70%) ======================= -->
+  <section class="sky" id="sky">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="cloud cloud-4"></div>
+
+    <header class="sky-header">
+      <button class="title-btn" id="titleBtn" type="button" title="Apri impostazioni">THE SKY OVER ALESSANDRIA</button>
+      <div class="header-right">
+        <button class="fr24-badge" id="fr24Btn" type="button" title="Account Flightradar24">FR24 ACCOUNT</button>
+        <button class="clock-btn" id="clockBtn" type="button" title="Apri impostazioni">FR24 &bull; <span id="clock">--:--</span></button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <a class="follow-btn" id="followBtn" href="https://www.flightradar24.com" target="_blank" rel="noopener">&#9992; SEGUI <span id="followCallsign">—</span></a>
+      <button class="sound-btn" id="soundBtn" type="button" title="Attiva/disattiva suono allarme">&#128266;</button>
+    </div>
+
+    <div class="photo-frame" id="photoFrame" title="Tocca per passare al volo successivo">
+      <img id="photoImg" alt="Foto dell'aeromobile" src="" hidden>
+      <div class="photo-placeholder" id="photoPlaceholder">
+        <div class="placeholder-plane">&#9992;</div>
+        <div class="placeholder-type" id="placeholderType">—</div>
+        <div class="placeholder-note" id="placeholderNote">Foto non disponibile</div>
+      </div>
+      <span class="reg-badge" id="regBadge">REG: —</span>
+      <span class="credit-badge" id="creditBadge">—</span>
+    </div>
+
+    <div class="sky-status" id="skyStatus">Ricerca voli in corso&hellip;</div>
+  </section>
+
+  <!-- ======================= BARRA ALLARME STALLO ======================= -->
+  <div class="stall-bar" id="stallBar" role="alert">&#9888; STALL ALERT &mdash; <span id="stallText"></span> &#9888;</div>
+
+  <!-- ======================= FASCIA INFERIORE (30%) ======================= -->
+  <footer class="footer" id="footer">
+    <div class="row row-1">
+      <span class="airline-line"><span id="airlineName">—</span> &bull; <span id="callsign">—</span></span>
+      <span class="model-pill" id="modelPill">—</span>
+    </div>
+    <div class="row row-2" id="routeLine">— &rarr; —</div>
+    <div class="row row-3">
+      <span id="altitude">— m</span>
+      <span class="sep">&bull;</span>
+      <span id="speed">— km/h</span>
+      <span class="sep">&bull;</span>
+      <span id="distance">— km away</span>
+      <span class="sep">&bull;</span>
+      <span id="flightStatus">—</span>
+    </div>
+    <div class="row row-4">
+      <div class="dots-pill" id="dotsPill" role="tablist" aria-label="Voli rilevati"></div>
+    </div>
+  </footer>
+</div>
+
+<!-- ======================= MODALE IMPOSTAZIONI ======================= -->
+<div class="modal" id="settingsModal" aria-hidden="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>IMPOSTAZIONI</h2>
+      <button class="modal-close" id="modalClose" type="button" aria-label="Chiudi">&times;</button>
+    </div>
+
+    <label class="field-label" for="cityInput">Citt&agrave;</label>
+    <input class="field-input" type="text" id="cityInput" value="Alessandria" autocomplete="off">
+
+    <div class="field-grid">
+      <div>
+        <label class="field-label" for="latInput">Latitudine</label>
+        <input class="field-input" type="number" step="0.0001" id="latInput" value="44.9125">
+      </div>
+      <div>
+        <label class="field-label" for="lonInput">Longitudine</label>
+        <input class="field-input" type="number" step="0.0001" id="lonInput" value="8.6152">
+      </div>
+      <div>
+        <label class="field-label" for="radiusInput">Raggio (km)</label>
+        <input class="field-input" type="number" step="1" min="5" max="400" id="radiusInput" value="45">
+      </div>
+    </div>
+
+    <div class="presets">
+      <span class="presets-label">Preset rapidi:</span>
+      <button class="preset-btn" type="button" data-preset="alessandria">Alessandria</button>
+      <button class="preset-btn" type="button" data-preset="mxp">Milano MXP</button>
+      <button class="preset-btn" type="button" data-preset="trn">Torino TRN</button>
+      <button class="preset-btn" type="button" data-preset="goa">Genova GOA</button>
+      <button class="preset-btn" type="button" data-preset="fco">Roma FCO</button>
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="soundToggle" checked>
+      <span>Suono allarme stallo (Web Audio)</span>
+    </label>
+
+    <label class="field-label" for="psKeyInput">Chiave API Planespotters.net (facoltativa)</label>
+    <input class="field-input" type="text" id="psKeyInput" placeholder="Incolla qui la chiave se richiesta" autocomplete="off">
+    <p class="field-hint">Le foto pubbliche di solito funzionano senza chiave. Se l'API dovesse richiederla, inseriscila qui: viene salvata solo sul tuo dispositivo.</p>
+
+    <div class="modal-actions">
+      <button class="btn btn-dark" id="saveSettingsBtn" type="button">SALVA</button>
+      <button class="btn btn-outline" id="testStallBtn" type="button">TEST STALLO</button>
+    </div>
+
+    <hr class="modal-sep">
+
+    <h3 class="modal-sub">FLIGHTRADAR24 ACCOUNT</h3>
+    <p class="field-hint">Collega o apri il tuo account Flightradar24. Come estensione Chrome la sessione pu&ograve; essere verificata direttamente; sul web l'apertura avviene su flightradar24.com.</p>
+    <div class="modal-actions">
+      <button class="btn btn-yellow" id="openFr24Btn" type="button">APRI FLIGHTRADAR24.COM</button>
+      <button class="btn btn-outline" id="checkFr24Btn" type="button">VERIFICA SESSIONE</button>
+    </div>
+    <p class="session-status" id="sessionStatus">Sessione FR24: non verificata.</p>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

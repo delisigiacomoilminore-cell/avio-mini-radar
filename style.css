@@ -1,0 +1,519 @@
+/* ============================================================
+   AVIO MINI RADAR — The Sky Over Alessandria
+   Stile minimalista retro-aviation
+   ============================================================ */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: #d8dee4;
+  color: #111;
+  -webkit-text-size-adjust: 100%;
+  overflow: hidden;
+}
+
+button { font-family: inherit; }
+a { color: inherit; }
+
+.mono { font-family: "Courier New", Courier, monospace; }
+
+/* ---------- Layout a schermo intero ---------- */
+.app {
+  height: 100vh;            /* fallback per vecchi Safari / iPhone 7 */
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- FASCIA CIELO (70%) ---------- */
+.sky {
+  position: relative;
+  flex: 1 1 70%;   /* si restringe se appare la barra STALL ALERT */
+  overflow: hidden;
+  background: linear-gradient(180deg, #d8dee4 0%, #dde3e9 100%);
+}
+
+/* Nuvole bianche semi-trasparenti che scorrono lentamente */
+.cloud {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.65);
+  border-radius: 999px;
+  animation: drift linear infinite;
+  pointer-events: none;
+}
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  background: rgba(255, 255, 255, 0.65);
+  border-radius: 50%;
+}
+.cloud-1 { width: 150px; height: 42px; top: 18%; left: -180px; animation-duration: 95s; }
+.cloud-1::before { width: 70px; height: 70px; top: -32px; left: 22px; }
+.cloud-1::after  { width: 52px; height: 52px; top: -20px; right: 26px; }
+
+.cloud-2 { width: 110px; height: 34px; top: 42%; left: -140px; animation-duration: 130s; animation-delay: -40s; opacity: 0.8; }
+.cloud-2::before { width: 54px; height: 54px; top: -26px; left: 18px; }
+.cloud-2::after  { width: 40px; height: 40px; top: -16px; right: 20px; }
+
+.cloud-3 { width: 190px; height: 48px; top: 62%; left: -220px; animation-duration: 160s; animation-delay: -90s; opacity: 0.55; }
+.cloud-3::before { width: 84px; height: 84px; top: -38px; left: 28px; }
+.cloud-3::after  { width: 60px; height: 60px; top: -24px; right: 30px; }
+
+.cloud-4 { width: 90px; height: 28px; top: 8%; left: -120px; animation-duration: 110s; animation-delay: -70s; opacity: 0.7; }
+.cloud-4::before { width: 44px; height: 44px; top: -20px; left: 14px; }
+.cloud-4::after  { width: 34px; height: 34px; top: -12px; right: 16px; }
+
+@keyframes drift {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(100vw + 260px)); }
+}
+
+/* ---------- Header monospazio ---------- */
+.sky-header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 0;
+  font-family: "Courier New", Courier, monospace;
+}
+
+.title-btn {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-align: left;
+  cursor: pointer;
+  color: #111;
+}
+.title-btn:active { opacity: 0.6; }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.fr24-badge,
+.clock-btn {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+  font-weight: bold;
+  background: #fff;
+  border: 1.5px solid #000;
+  border-radius: 999px;
+  padding: 5px 9px;
+  cursor: pointer;
+  color: #111;
+  white-space: nowrap;
+}
+.fr24-badge:active,
+.clock-btn:active { background: #facc15; }
+
+/* ---------- Barra pulsanti sotto l'header ---------- */
+.toolbar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 0;
+}
+
+.follow-btn {
+  display: inline-block;
+  background: #facc15;
+  border: 1.5px solid #000;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  color: #000;
+  cursor: pointer;
+}
+.follow-btn:active { transform: translateY(1px); }
+.follow-btn.disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.sound-btn {
+  background: #fff;
+  border: 1.5px solid #000;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 14px;
+  cursor: pointer;
+  line-height: 1;
+}
+.sound-btn.off { opacity: 0.45; }
+
+/* ---------- Riquadro foto aeromobile ---------- */
+.photo-frame {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+  width: min(86vw, 560px);
+  aspect-ratio: 16 / 10;
+  border: 2.5px solid #000;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+.photo-frame:active { transform: translate(-50%, -50%) scale(0.99); }
+
+.photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(180deg, #eef1f4 0%, #dde3e9 100%);
+  text-align: center;
+  padding: 12px;
+}
+.placeholder-plane { font-size: 44px; line-height: 1; }
+.placeholder-type {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+.placeholder-note {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  color: #444;
+  max-width: 90%;
+}
+
+.reg-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.82);
+  color: #fff;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.credit-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.88);
+  color: #111;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 10px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  max-width: 70%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Stato sotto la foto ---------- */
+.sky-status {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  text-align: center;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  color: #333;
+  pointer-events: none;
+}
+
+/* ---------- BARRA ALLARME STALLO ---------- */
+.stall-bar {
+  display: none;
+  flex: 0 0 auto;
+  background: #d40000;
+  color: #fff;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-align: center;
+  padding: 9px 10px;
+  border-top: 2px solid #000;
+  border-bottom: 2px solid #000;
+}
+.stall-bar.active {
+  display: block;
+  animation: stallBlink 0.8s steps(2, start) infinite;
+}
+@keyframes stallBlink {
+  0%, 100% { background: #d40000; }
+  50%      { background: #8f0000; }
+}
+
+/* ---------- FASCIA INFERIORE (30%) ---------- */
+.footer {
+  flex: 0 0 30%;
+  height: 30%;
+  background: #f5f2eb;
+  border-top: 2px solid #000;
+  padding: 10px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 4px;
+}
+
+.row { min-width: 0; }
+
+/* Riga 1: compagnia • callsign + pillola modello */
+.row-1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px;
+  font-weight: bold;
+}
+.airline-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.model-pill {
+  flex-shrink: 0;
+  background: #000;
+  color: #fff;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Riga 2: rotta extra-bold */
+.row-2 {
+  font-size: clamp(20px, 5.4vw, 34px);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Riga 3: dati di volo monospazio */
+.row-3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+}
+.row-3 .sep { opacity: 0.5; }
+
+/* Riga 4: pillola con pallini */
+.row-4 {
+  display: flex;
+  justify-content: center;
+}
+.dots-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 1.5px solid #000;
+  border-radius: 999px;
+  padding: 9px 16px;
+  min-height: 34px;
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid #000;
+  background: #fff;
+  cursor: pointer;
+}
+.dot.active { background: #000; }
+.dots-empty {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  color: #555;
+}
+
+/* ---------- MODALE IMPOSTAZIONI ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  padding: 24px 14px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.modal.open { display: flex; }
+
+.modal-card {
+  width: min(94vw, 440px);
+  background: #f5f2eb;
+  border: 2px solid #000;
+  border-radius: 12px;
+  padding: 16px;
+  font-family: "Courier New", Courier, monospace;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.modal-header h2 {
+  font-size: 16px;
+  letter-spacing: 1.5px;
+}
+.modal-close {
+  background: #fff;
+  border: 1.5px solid #000;
+  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  margin: 10px 0 4px;
+}
+.field-input {
+  width: 100%;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px;
+  border: 1.5px solid #000;
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: #fff;
+  color: #111;
+}
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+.field-hint {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #444;
+  margin-top: 6px;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.presets-label { font-size: 12px; font-weight: bold; }
+.preset-btn {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  font-weight: bold;
+  background: #fff;
+  border: 1.5px solid #000;
+  border-radius: 999px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+.preset-btn:active { background: #facc15; }
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.check-row input { width: 18px; height: 18px; accent-color: #000; }
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.btn {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+  font-weight: bold;
+  border: 1.5px solid #000;
+  border-radius: 6px;
+  padding: 9px 13px;
+  cursor: pointer;
+}
+.btn-dark { background: #000; color: #fff; }
+.btn-yellow { background: #facc15; color: #000; }
+.btn-outline { background: #fff; color: #000; }
+.btn:active { transform: translateY(1px); }
+
+.modal-sep { border: none; border-top: 1.5px solid #000; margin: 16px 0 12px; }
+.modal-sub { font-size: 13px; letter-spacing: 1px; }
+.session-status { font-size: 12px; margin-top: 10px; font-weight: bold; }
+
+/* ---------- Schermi piccoli ---------- */
+@media (max-width: 480px) {
+  .title-btn { font-size: 13px; letter-spacing: 1px; }
+  .fr24-badge, .clock-btn { font-size: 11px; padding: 4px 7px; }
+  .row-1 { font-size: 12px; }
+  .model-pill { font-size: 11px; }
+  .row-3 { font-size: 12px; }
+  .field-grid { grid-template-columns: 1fr 1fr; }
+}

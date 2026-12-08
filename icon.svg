@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#d8dee4"/>
+  <rect y="300" width="512" height="212" rx="96" fill="#f5f2eb"/>
+  <circle cx="120" cy="120" r="34" fill="#ffffff" opacity="0.8"/>
+  <circle cx="380" cy="80" r="26" fill="#ffffff" opacity="0.7"/>
+  <circle cx="410" cy="170" r="20" fill="#ffffff" opacity="0.6"/>
+  <!-- Aereo stilizzato -->
+  <g fill="#111111">
+    <path d="M256 130 L296 250 L400 300 L296 300 L276 380 L256 360 L236 380 L216 300 L112 300 L216 250 Z"/>
+  </g>
+  <rect x="60" y="330" width="392" height="10" rx="5" fill="#111111"/>
+  <text x="256" y="420" font-family="Courier New, monospace" font-size="34" font-weight="bold" text-anchor="middle" fill="#111111">AVIO RADAR</text>
+</svg>
